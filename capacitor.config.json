@@ -1,0 +1,6 @@
+{
+  "appId": "com.hubbalnabi.app",
+  "appName": "حب النبي",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
