@@ -25,16 +25,30 @@ jobs:
           npm install
           npm ls @capacitor/android || npm install @capacitor/android@$(node -p "require('@capacitor/core/package.json').version")
 
+      - name: Unpack icons
+        run: |
+          if [ -f icons-pack.zip ]; then
+            unzip -oq icons-pack.zip -d /tmp/ip
+            cp -f /tmp/ip/web/icon-192.png /tmp/ip/web/icon-512.png .
+          fi
+
       - name: Prepare web folder
         run: |
           mkdir -p www
-          rsync -a --exclude=www --exclude=node_modules --exclude=.git --exclude=.github --exclude=android --exclude='package*.json' --exclude=capacitor.config.json ./ www/
+          rsync -a --exclude=www --exclude=node_modules --exclude=.git --exclude=.github --exclude=android --exclude=icons-pack.zip --exclude='package*.json' --exclude=capacitor.config.json ./ www/
           node -e "const f='capacitor.config.json';const c=require('./'+f);c.webDir='www';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
 
       - name: Add Android and sync
         run: |
           [ -d android ] || npx cap add android
           npx cap sync android
+
+      - name: Apply app icon
+        run: |
+          if [ -d /tmp/ip/android ]; then
+            find android/app/src/main/res -name 'ic_launcher*.webp' -delete
+            cp -r /tmp/ip/android/app/src/main/res/* android/app/src/main/res/
+          fi
 
       - name: Build APK
         run: |
