@@ -43,6 +43,13 @@ jobs:
           [ -d android ] || npx cap add android
           npx cap sync android
 
+      - name: Location permission
+        run: |
+          f=android/app/src/main/AndroidManifest.xml
+          for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do
+            grep -q "android.permission.$p" $f || sed -i "s#<application#<uses-permission android:name=\"android.permission.$p\" />\n    <application#" $f
+          done
+
       - name: Apply app icon
         run: |
           if [ -d /tmp/ip/android ]; then
